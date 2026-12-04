@@ -62,7 +62,7 @@ tasks:
     cmds:
     - task: default
 
-  drupal:getapacheconf:
+  getapacheconf:
     desc: "Récupère la configuration Apache depuis l'image Docker"
     silent: true
     cmds:
@@ -85,7 +85,7 @@ tasks:
         SERVERNAME: "{{.SERVERNAME}}"
         APACHE_DOCUMENT_ROOT: "/var/www/web"
 
-  drupal:copysql:
+  copysql:
     desc: "Copie le fichier SQL de dump dans le dossier drupal"
     silent: true
     cmds:
@@ -95,7 +95,7 @@ tasks:
         DEST_DIR: "{{.FOLDERLAMPY}}/mariadb_init/"
         FORCE: true
 
-  drupal:getpull-image:
+  getpull-image:
     desc: "Télécharge les images Docker définies dans le docker-compose.yml"
     silent: true
     cmds:
@@ -103,7 +103,7 @@ tasks:
       vars:
         COMPOSE_FILE: "{{.DOCKERCOMPOSEFILE}}"
 
-  drupal:deploy:
+  deploy:
     desc: "Déploie les stacks Docker définies dans les fichiers docker-compose"
     silent: true
     cmds:
@@ -112,13 +112,13 @@ tasks:
         COMPOSE_FILE: "{{.DOCKERCOMPOSEFILE}}"
         STACK_NAME: "{{.STACK_NAME}}"
 
-  drupal:install-first:
+  install-first:
     desc: "Installation initiale de Composer et des dépendances"
     silent: true
     cmds:
     - docker run --rm -v $(pwd)/apps:/var/www -w /var/www $(awk '/www:/ {f=1} f && /image:/ {print $2; exit}' {{.DOCKERCOMPOSEFILE}}) composer install
 
-  drupal:waiting:
+  waiting:
     desc: "Attend que les services soient opérationnels"
     silent: true
     cmds:
@@ -127,7 +127,7 @@ tasks:
         CONTAINERS: "www"
         STACK_NAME: "{{.STACK_NAME}}"
 
-  drupal:ls:
+  ls:
     desc: "Liste les stacks et services Docker"
     silent: true
     cmds:
@@ -135,18 +135,19 @@ tasks:
       vars:
         STACK_NAME: "{{.STACK_NAME}}"
 
-  drupal:exec:
+  exec:
     desc: "Exécute une commande dans un conteneur en cours d'exécution"
     silent: true
     cmds:
-    - task: drupal:copysql
-    - task: drupal:getapacheconf
-    - task: drupal:getpull-image
-    - task: drupal:deploy
-    - task: drupal:waiting
-    - task: drupal:ls
+    - task: copysql
+    - task: getapacheconf
+    - task: getpull-image
+    - task -d "{{.FOLDERLAMPY}}" sql FILE="mariadb_init/{{.FILESQL}}"
+    - task: deploy
+    - task: waiting
+    - task: ls
 
-  drupal:download-phar:
+  download-phar:
     desc: "Télécharger les différents fichiers phar"
     silent: true
     cmds:
@@ -154,8 +155,8 @@ tasks:
       vars:
         TOOLS_DIR: ./../apps
 
-  drupal:bash:
-    desc: "Ouvre un shell bash dans le conteneur www"
+  shell:
+    desc: "Ouvre un shell shell dans le conteneur www"
     silent: true
     cmds:
     - task: docker:stack:shell
@@ -169,8 +170,8 @@ tasks:
     cmds:
     - docker run --rm -v $(pwd):/var/www -w /var/www $(awk '/www:/ {f=1} f && /image:/ {print $2; exit}' {{.DOCKERCOMPOSEFILE}}) composer create-project drupal/recommended-project apps --no-interaction
 
-  drupal:cmd-exec:
-    desc: "Affiche les informations Symfony"
+  cmd:
+    desc: "Execute a command"
     silent: true
     vars:
       INTERACTIVE: '{{.INTERACTIVE | default "true"}}'
@@ -188,7 +189,7 @@ tasks:
     vars:
       CMD: '{{.CMD | default ""}}'
     cmds:
-    - task: drupal:cmd-exec
+    - task: cmd
       vars:
         COMMAND: "composer {{.CMD}}"
 
@@ -255,3 +256,10 @@ tasks:
     - task: composer:exec
       vars:
         CMD: "install --no-progress --prefer-dist --optimize-autoloader --no-dev"
+
+  remove:
+    desc: "Remove stack {{.PROJECT_NAME}}"
+    cmds:
+    - task: docker:stack:remove
+      vars:
+        STACK_NAME: "{{.PROJECT_NAME}}"
