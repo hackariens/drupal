@@ -55,6 +55,12 @@ task lint:docker
 task validate               # lint:all + env:validate
 ```
 
+## Git hooks
+
+```sh
+npm run hooks:install       # active .githooks (pre-commit, commit-msg, pre-push)
+```
+
 ## Tests
 
 - E2E Cypress : `npx cypress run` (spec `cypress/e2e/spec.cy.js`, charge `.env`).

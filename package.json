@@ -4,7 +4,8 @@
   "description": "Template de site internet sous drupal",
   "main": "index.js",
   "scripts": {
-    "release": "release-it"
+    "release": "release-it",
+    "hooks:install": "task hooks:install"
   },
   "repository": {
     "type": "git",
