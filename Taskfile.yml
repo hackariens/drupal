@@ -190,7 +190,7 @@ tasks:
     cmds:
     - task: docker:stack:exec
       vars:
-        STACK_NAME: "drupal"
+        STACK_NAME: "{{.PROJECT_NAME}}"
         SERVICE_NAME: "www"
         COMMAND: "{{.COMMAND}}"
         INTERACTIVE: "{{.INTERACTIVE}}"
