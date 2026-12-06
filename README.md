@@ -1,5 +1,7 @@
 # @hackariens/drupal
 
+![Version](https://img.shields.io/github/v/tag/hackariens/drupal)
+
 Template de site internet sous Drupal, déployé en stack Docker Swarm via Taskfile.
 
 ## Prérequis
