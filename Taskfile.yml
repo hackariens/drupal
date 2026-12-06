@@ -101,11 +101,7 @@ tasks:
     desc: "Copie le fichier SQL de dump dans le dossier drupal"
     silent: true
     cmds:
-    - task: utils:file:copy
-      vars:
-        SOURCE_FILE: ./{{.FOLDERSQL}}/{{.FILESQL}}
-        DEST_DIR: "{{.FOLDERLAMPY}}/mariadb_init/"
-        FORCE: true
+    - task -d "{{.FOLDERLAMPY}}" sql FILE="mariadb_init/{{.FILESQL}}"
 
   getpull-image:
     desc: "Télécharge les images Docker définies dans le docker-compose.yml"
@@ -154,7 +150,6 @@ tasks:
     - task: copysql
     - task: getapacheconf
     - task: getpull-image
-    - task -d "{{.FOLDERLAMPY}}" sql FILE="mariadb_init/{{.FILESQL}}"
     - task: deploy
     - task: waiting
     - task: ls
@@ -180,7 +175,7 @@ tasks:
     desc: "Créer l'install de drupal"
     silent: true
     cmds:
-    - docker run --rm -v $(pwd):/var/www -w /var/www $(awk '/www:/ {f=1} f && /image:/ {print $2; exit}' {{.DOCKERCOMPOSEFILE}}) composer create-project drupal/recommended-project apps --no-interaction
+    - '[ ! -d apps ] && docker run --rm -v $(pwd):/var/www -w /var/www $(awk ''/www:/ {f=1} f && /image:/ {print $2; exit}'' {{.DOCKERCOMPOSEFILE}}) composer create-project drupal/recommended-project apps --no-interaction || true'
 
   cmd:
     desc: "Execute a command"
